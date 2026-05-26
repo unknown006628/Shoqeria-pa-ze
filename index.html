@@ -1,0 +1,927 @@
+<!DOCTYPE html>
+<html lang="sq">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Shoqëria Pa Zë</title>
+  <style>
+    :root{
+      --bg:#050816;
+      --bg2:#0a1026;
+      --text:#f4f7ff;
+      --muted:rgba(244,247,255,.74);
+      --line:rgba(255,255,255,.10);
+      --fuchsia:#d946ef;
+      --violet:#8b5cf6;
+      --blue:#3b82f6;
+      --cyan:#22d3ee;
+      --pink:#fb7185;
+      --card:rgba(255,255,255,.055);
+      --shadow:0 20px 80px rgba(0,0,0,.38);
+      --radius:28px;
+      --max:1200px;
+    }
+
+    *{box-sizing:border-box}
+    html{scroll-behavior:smooth}
+    body{
+      margin:0;
+      font-family: Inter, system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", Arial, sans-serif;
+      color:var(--text);
+      background:
+        radial-gradient(circle at 20% 15%, rgba(217,70,239,.18), transparent 22%),
+        radial-gradient(circle at 80% 20%, rgba(59,130,246,.18), transparent 24%),
+        radial-gradient(circle at 70% 80%, rgba(34,211,238,.10), transparent 20%),
+        linear-gradient(180deg, #040712 0%, #050816 52%, #04060f 100%);
+      overflow-x:hidden;
+    }
+
+    a{color:inherit;text-decoration:none}
+    .container{max-width:var(--max); margin:0 auto; padding:0 20px}
+    .glow{
+      position:fixed; inset:0; pointer-events:none; overflow:hidden; z-index:-1;
+    }
+    .glow::before,.glow::after{
+      content:""; position:absolute; border-radius:50%; filter:blur(80px); opacity:.65;
+      animation: float 16s ease-in-out infinite;
+    }
+    .glow::before{width:340px;height:340px;left:-80px;top:120px;background:rgba(217,70,239,.15)}
+    .glow::after{width:420px;height:420px;right:-120px;top:260px;background:rgba(59,130,246,.13);animation-delay:-7s}
+    @keyframes float{50%{transform:translateY(-18px) translateX(10px) scale(1.04)}}
+
+    /* Header */
+    header{
+      position:sticky; top:0; z-index:50;
+      backdrop-filter:blur(18px);
+      background:rgba(5,8,22,.78);
+      border-bottom:1px solid var(--line);
+    }
+    .nav{
+      display:flex; align-items:center; justify-content:space-between;
+      min-height:76px;
+    }
+    .brand{display:flex; align-items:center; gap:12px; font-weight:900; letter-spacing:.08em; text-transform:uppercase}
+    .brand-badge{
+      width:42px; height:42px; display:grid; place-items:center;
+      border-radius:50%;
+      background:linear-gradient(135deg, rgba(217,70,239,.25), rgba(59,130,246,.25));
+      border:1px solid rgba(255,255,255,.14);
+      box-shadow:0 0 24px rgba(217,70,239,.18);
+      font-size:18px;
+    }
+    .brand span{font-size:18px}
+    nav ul{display:flex; gap:32px; list-style:none; padding:0; margin:0}
+    nav a{
+      font-size:13px; text-transform:uppercase; letter-spacing:.18em; font-weight:800;
+      color:rgba(255,255,255,.86);
+      padding:28px 0 26px;
+      position:relative;
+    }
+    nav a.active::after, nav a:hover::after{
+      content:""; position:absolute; left:0; bottom:19px; width:100%; height:2px;
+      background:linear-gradient(90deg,var(--fuchsia),var(--blue));
+      box-shadow:0 0 18px rgba(217,70,239,.65);
+    }
+    .cta{
+      border:1px solid rgba(217,70,239,.75);
+      padding:11px 18px;
+      border-radius:999px;
+      background:linear-gradient(90deg, rgba(217,70,239,.10), rgba(59,130,246,.10));
+      font-size:13px; font-weight:800; text-transform:uppercase; letter-spacing:.12em;
+      transition:.25s ease;
+    }
+    .cta:hover{transform:translateY(-1px); box-shadow:0 0 30px rgba(217,70,239,.18)}
+
+    .menu-btn{
+      display:none; width:46px; height:46px; border-radius:14px;
+      border:1px solid var(--line); background:rgba(255,255,255,.05);
+      color:var(--text); align-items:center; justify-content:center; font-size:20px;
+    }
+
+    /* Hero */
+    .hero{padding:42px 0 24px}
+    .hero-grid{
+      display:grid; grid-template-columns:1.02fr .98fr; gap:34px; align-items:center;
+      min-height:calc(100vh - 110px);
+    }
+    .eyebrow{
+      display:inline-flex; align-items:center; gap:10px;
+      padding:10px 16px; border-radius:999px;
+      background:rgba(255,255,255,.05); border:1px solid var(--line);
+      color:rgba(255,255,255,.72); text-transform:uppercase;
+      letter-spacing:.28em; font-size:11px; font-weight:800;
+    }
+    .eyebrow::before{
+      content:""; width:8px; height:8px; border-radius:50%;
+      background:linear-gradient(90deg,var(--fuchsia),var(--blue));
+      box-shadow:0 0 18px rgba(217,70,239,.8);
+    }
+    h1{
+      margin:20px 0 18px;
+      font-size:clamp(3rem, 6vw, 5.9rem);
+      line-height:.98;
+      letter-spacing:-.03em;
+      text-transform:uppercase;
+      font-weight:1000;
+    }
+    .grad1{
+      background:linear-gradient(90deg,#ebf2ff 0%, #7dd3fc 50%, #3b82f6 100%);
+      -webkit-background-clip:text; background-clip:text; color:transparent;
+    }
+    .grad2{
+      background:linear-gradient(90deg,#f5d0fe 0%, #d946ef 50%, #8b5cf6 100%);
+      -webkit-background-clip:text; background-clip:text; color:transparent;
+    }
+    .lead{
+      max-width:610px; font-size:clamp(1rem, 1.55vw, 1.22rem); line-height:1.8;
+      color:var(--muted); margin:0 0 28px;
+    }
+    .hero-actions{display:flex; gap:14px; flex-wrap:wrap; margin-bottom:26px}
+    .btn{
+      display:inline-flex; align-items:center; justify-content:center; gap:10px;
+      border-radius:999px; padding:15px 22px; font-weight:900; letter-spacing:.14em;
+      text-transform:uppercase; font-size:12px; border:1px solid transparent;
+      transition:.25s ease; position:relative; overflow:hidden;
+    }
+    .btn.primary{
+      background:linear-gradient(90deg, var(--fuchsia), var(--blue));
+      box-shadow:0 12px 36px rgba(59,130,246,.20), 0 0 0 1px rgba(255,255,255,.06) inset;
+    }
+    .btn.primary:hover{transform:translateY(-2px) scale(1.01)}
+    .btn.secondary{
+      background:rgba(255,255,255,.05); border-color:rgba(255,255,255,.10);
+      color:rgba(255,255,255,.9)
+    }
+    .btn.secondary:hover{background:rgba(255,255,255,.08); transform:translateY(-2px)}
+    .socials{display:flex; gap:14px; flex-wrap:wrap}
+    .socials a{
+      width:46px; height:46px; display:grid; place-items:center;
+      border-radius:50%; border:1px solid rgba(255,255,255,.14);
+      background:rgba(255,255,255,.04); color:rgba(255,255,255,.88);
+      transition:.25s ease;
+    }
+    .socials a:hover{transform:translateY(-2px); border-color:rgba(217,70,239,.6); box-shadow:0 0 22px rgba(217,70,239,.15)}
+
+    /* Art panel */
+    .art{
+      position:relative; min-height:670px; border-radius:36px; overflow:hidden;
+      border:1px solid rgba(255,255,255,.10); box-shadow:var(--shadow);
+      background:
+        radial-gradient(circle at 50% 16%, rgba(236,72,153,.25), transparent 20%),
+        radial-gradient(circle at 72% 28%, rgba(59,130,246,.18), transparent 18%),
+        radial-gradient(circle at 20% 72%, rgba(34,211,238,.10), transparent 18%),
+        linear-gradient(180deg, rgba(10,16,38,.15), rgba(5,8,22,.9));
+    }
+    .art::before{
+      content:""; position:absolute; inset:-2px;
+      background:
+        linear-gradient(180deg, rgba(255,255,255,.04), transparent 18%, transparent 72%, rgba(255,255,255,.04));
+      opacity:.4;
+      pointer-events:none;
+    }
+    .sky{
+      position:absolute; inset:0;
+      background:
+        radial-gradient(circle at 50% 20%, rgba(255,122,169,.45), transparent 20%),
+        radial-gradient(circle at 45% 24%, rgba(109,40,217,.32), transparent 18%),
+        radial-gradient(circle at 70% 27%, rgba(59,130,246,.20), transparent 20%),
+        linear-gradient(180deg, rgba(21,19,40,.08), rgba(5,8,22,.85) 58%, rgba(4,6,15,.95));
+      filter:saturate(1.1);
+    }
+    .cityline{
+      position:absolute; left:0; right:0; bottom:0; height:42%;
+      background:
+        linear-gradient(180deg, transparent 0 26%, rgba(5,8,22,.55) 26% 100%),
+        linear-gradient(90deg, rgba(0,0,0,.0) 0 8%, rgba(255,255,255,.08) 8% 9%, rgba(0,0,0,.0) 9% 19%, rgba(255,255,255,.07) 19% 20%, rgba(0,0,0,.0) 20% 29%, rgba(255,255,255,.05) 29% 30%, rgba(0,0,0,.0) 30% 42%, rgba(255,255,255,.08) 42% 43%, rgba(0,0,0,.0) 43% 54%, rgba(255,255,255,.06) 54% 55%, rgba(0,0,0,.0) 55% 64%, rgba(255,255,255,.09) 64% 65%, rgba(0,0,0,.0) 65% 76%, rgba(255,255,255,.06) 76% 77%, rgba(0,0,0,.0) 77% 87%, rgba(255,255,255,.08) 87% 88%, rgba(0,0,0,.0) 88% 100%),
+        linear-gradient(180deg, rgba(16,17,30,.15), rgba(4,6,15,.95));
+      clip-path:polygon(0 46%, 5% 46%, 5% 64%, 9% 64%, 9% 56%, 12% 56%, 12% 68%, 17% 68%, 17% 41%, 22% 41%, 22% 72%, 27% 72%, 27% 59%, 34% 59%, 34% 46%, 40% 46%, 40% 75%, 46% 75%, 46% 36%, 52% 36%, 52% 68%, 59% 68%, 59% 44%, 66% 44%, 66% 78%, 72% 78%, 72% 52%, 79% 52%, 79% 64%, 85% 64%, 85% 47%, 91% 47%, 91% 72%, 96% 72%, 96% 58%, 100% 58%, 100% 100%, 0 100%);
+      opacity:.95;
+    }
+    .building-glow{
+      position:absolute; bottom:0; left:0; right:0; height:50%;
+      background:
+        radial-gradient(circle at 20% 70%, rgba(217,70,239,.28), transparent 7%),
+        radial-gradient(circle at 30% 62%, rgba(59,130,246,.22), transparent 8%),
+        radial-gradient(circle at 43% 58%, rgba(217,70,239,.24), transparent 7%),
+        radial-gradient(circle at 62% 63%, rgba(59,130,246,.16), transparent 9%),
+        radial-gradient(circle at 77% 55%, rgba(34,211,238,.18), transparent 8%),
+        radial-gradient(circle at 90% 69%, rgba(236,72,153,.18), transparent 8%);
+      filter:blur(2px);
+      animation:pulse 6s ease-in-out infinite;
+    }
+    @keyframes pulse{50%{opacity:.7; transform:scale(1.01)}}
+
+    .person{
+      position:absolute; right:18px; bottom:0; width:min(42vw, 420px); height:min(60vw, 550px);
+      transform:translateY(10px);
+      filter:drop-shadow(0 0 20px rgba(0,0,0,.35));
+    }
+    .person .shadow{
+      position:absolute; bottom:16px; left:36%; width:54%; height:14px; border-radius:50%;
+      background:rgba(0,0,0,.55); filter:blur(8px);
+    }
+    .head{
+      position:absolute; right:24%; top:27%; width:76px; height:76px; border-radius:50%;
+      background:radial-gradient(circle at 35% 30%, #5b2a46 0 12%, #1a1020 25%, #08070c 76%);
+      box-shadow:0 0 30px rgba(0,0,0,.45);
+    }
+    .hood{
+      position:absolute; right:16%; top:26%; width:188px; height:238px; border-radius:44% 50% 40% 45%;
+      background:linear-gradient(180deg, #1b1730 0%, #0d1122 50%, #050816 100%);
+      clip-path:polygon(20% 0, 72% 0, 100% 24%, 93% 56%, 79% 100%, 27% 100%, 8% 61%, 0 25%);
+      box-shadow:0 0 36px rgba(0,0,0,.5);
+    }
+    .body{
+      position:absolute; right:14%; bottom:7%; width:246px; height:272px;
+      background:linear-gradient(180deg, #11172d 0%, #090d1a 100%);
+      border-radius:42% 36% 24% 24%;
+      clip-path:polygon(16% 0, 73% 0, 100% 42%, 91% 100%, 13% 100%, 0 40%);
+    }
+    .leg1,.leg2{
+      position:absolute; bottom:0; width:95px; height:185px; background:linear-gradient(180deg,#090d1a 0%, #050816 100%);
+      border-radius:34px;
+    }
+    .leg1{right:28%; transform:rotate(22deg); transform-origin:top}
+    .leg2{right:18%; transform:rotate(-12deg); transform-origin:top}
+    .shoe{
+      position:absolute; width:92px; height:32px; border-radius:999px; background:linear-gradient(180deg,#1f243a,#090d1a);
+      border:1px solid rgba(255,255,255,.08); box-shadow:0 0 18px rgba(59,130,246,.12);
+    }
+    .shoe.s1{right:30%; bottom:9px; transform:rotate(14deg)}
+    .shoe.s2{right:13%; bottom:3px; transform:rotate(-6deg)}
+    .phone{
+      position:absolute; right:42%; top:46%; width:58px; height:100px; border-radius:16px;
+      background:linear-gradient(180deg, #d6ebff, #8cc6ff 44%, #10304e 100%);
+      border:2px solid rgba(255,255,255,.18);
+      box-shadow:0 0 30px rgba(59,130,246,.35);
+      transform:rotate(12deg);
+    }
+    .phone::before{
+      content:""; position:absolute; inset:9px 8px 14px; border-radius:12px;
+      background:radial-gradient(circle at 50% 25%, rgba(255,255,255,.9), rgba(59,130,246,.25) 28%, rgba(8,12,20,.95) 58%);
+    }
+    .icon-bubble{
+      position:absolute; display:grid; place-items:center;
+      width:74px; height:74px; border-radius:18px;
+      border:1px solid rgba(255,255,255,.16); background:rgba(255,255,255,.06);
+      backdrop-filter:blur(14px);
+      box-shadow:0 0 24px rgba(255,255,255,.04);
+      animation: bob 5s ease-in-out infinite;
+    }
+    .icon-bubble::after{
+      content:""; position:absolute; bottom:-10px; left:50%; width:12px; height:12px; transform:translateX(-50%) rotate(45deg);
+      background:inherit; border-right:1px solid rgba(255,255,255,.10); border-bottom:1px solid rgba(255,255,255,.10);
+    }
+    @keyframes bob{50%{transform:translateY(-8px)}}
+    .icon-bubble span{font-size:30px}
+    .b1{left:58%; top:16%; border-color:rgba(59,130,246,.45); color:#93c5fd}
+    .b2{left:75%; top:10%; border-color:rgba(217,70,239,.45); color:#f0abfc; animation-delay:-1.2s}
+    .b3{right:6%; top:23%; border-color:rgba(34,211,238,.45); color:#67e8f9; animation-delay:-2.2s}
+    .ground{
+      position:absolute; left:0; right:0; bottom:0; height:12%;
+      background:linear-gradient(180deg, rgba(5,8,22,0) 0%, rgba(5,8,22,.55) 40%, rgba(5,8,22,.95) 100%);
+    }
+    .halo{
+      position:absolute; left:50%; top:48%; transform:translate(-50%,-50%);
+      width:360px; height:360px; border-radius:50%;
+      background:radial-gradient(circle, rgba(217,70,239,.20) 0%, rgba(59,130,246,.10) 35%, rgba(255,255,255,0) 70%);
+      filter:blur(4px); opacity:.9;
+    }
+
+    /* Sections */
+    section{padding:28px 0}
+    .section-title{
+      display:flex; align-items:center; justify-content:center; gap:16px; margin:0 0 26px;
+      text-align:center;
+    }
+    .section-title::before,.section-title::after{
+      content:""; width:92px; height:1px;
+      background:linear-gradient(90deg, transparent, rgba(217,70,239,.75));
+    }
+    .section-title::after{
+      background:linear-gradient(90deg, rgba(217,70,239,.75), transparent);
+    }
+    .section-title h2{
+      margin:0; text-transform:uppercase; letter-spacing:.16em; font-weight:1000;
+      font-size:clamp(1.2rem, 2.2vw, 2.1rem);
+    }
+
+    .grid-4{display:grid; grid-template-columns:repeat(4,1fr); gap:18px}
+    .card{
+      border:1px solid var(--line); background:var(--card); border-radius:var(--radius);
+      box-shadow:var(--shadow); backdrop-filter:blur(14px);
+      padding:24px; transition:.28s ease;
+    }
+    .card:hover{transform:translateY(-4px); border-color:rgba(217,70,239,.36)}
+    .feature .ic{
+      width:68px; height:68px; border-radius:50%; display:grid; place-items:center;
+      margin-bottom:16px; font-size:28px; border:1px solid currentColor;
+      box-shadow:0 0 22px rgba(255,255,255,.05);
+    }
+    .feature h3{margin:0 0 10px; font-size:1rem; text-transform:uppercase; letter-spacing:.1em}
+    .feature p,.text-muted{margin:0; color:var(--muted); line-height:1.75}
+
+    .stats .card{text-align:center}
+    .value{font-size:clamp(2.2rem, 4vw, 3.6rem); font-weight:1000; line-height:1; margin:12px 0 8px}
+    .stats .ic{width:72px; height:72px; border-radius:50%; display:grid; place-items:center; margin:0 auto; font-size:30px}
+    .stats .small{color:var(--muted); line-height:1.7}
+
+    .split{
+      display:grid; grid-template-columns:1.02fr .98fr; gap:22px; align-items:center;
+    }
+    .checklist{list-style:none; padding:0; margin:22px 0 0}
+    .checklist li{
+      position:relative; padding-left:34px; margin:14px 0; color:rgba(255,255,255,.84); line-height:1.7;
+    }
+    .checklist li::before{
+      content:"✓"; position:absolute; left:0; top:1px; width:22px; height:22px; border-radius:50%;
+      display:grid; place-items:center; font-weight:900; color:#fff;
+      background:linear-gradient(90deg,var(--fuchsia),var(--blue));
+      box-shadow:0 0 18px rgba(217,70,239,.25);
+      font-size:13px;
+    }
+    .quote{
+      position:relative; min-height:360px; overflow:hidden;
+      background:
+        radial-gradient(circle at 30% 20%, rgba(236,72,153,.22), transparent 25%),
+        radial-gradient(circle at 80% 18%, rgba(59,130,246,.18), transparent 22%),
+        linear-gradient(180deg, rgba(255,255,255,.05), rgba(255,255,255,.02));
+    }
+    .quote::before{
+      content:""; position:absolute; inset:0;
+      background:
+        linear-gradient(180deg, transparent 55%, rgba(5,8,22,.9) 100%);
+      pointer-events:none;
+    }
+    .friends{
+      position:absolute; left:0; right:0; bottom:0; height:56%;
+      display:flex; align-items:flex-end; justify-content:center; gap:12px;
+      padding:0 20px 16px;
+    }
+    .friend{
+      width:74px; height:132px; border-radius:34px 34px 18px 18px;
+      background:linear-gradient(180deg, rgba(255,255,255,.25), rgba(255,255,255,.04));
+      border:1px solid rgba(255,255,255,.08);
+      opacity:.95;
+    }
+    .friend:nth-child(1){height:112px}
+    .friend:nth-child(2){height:146px}
+    .friend:nth-child(3){height:128px}
+    .friend:nth-child(4){height:140px}
+    .quote-box{
+      position:absolute; left:24px; right:24px; bottom:24px; z-index:2;
+      padding:22px 22px 18px; border-radius:24px;
+      background:rgba(5,8,22,.38); border:1px solid rgba(255,255,255,.10);
+      backdrop-filter:blur(10px);
+    }
+    .quote-box p{margin:0; font-size:clamp(1rem, 1.8vw, 1.5rem); line-height:1.7; font-style:italic}
+    .quote-box .tag{
+      margin-top:12px; font-size:12px; letter-spacing:.28em; text-transform:uppercase; color:#f0abfc;
+      text-align:right; font-weight:800;
+    }
+
+    .footer{
+      margin:20px 0 40px;
+      border:1px solid var(--line);
+      background:linear-gradient(180deg, rgba(255,255,255,.05), rgba(255,255,255,.03));
+      border-radius:32px; padding:28px;
+      text-align:center; box-shadow:var(--shadow);
+    }
+    .footer h3{
+      margin:0 0 10px; text-transform:uppercase; font-weight:1000;
+      font-size:clamp(1.3rem, 2.6vw, 2.3rem);
+    }
+    .footer p{margin:0 auto 18px; color:var(--muted); line-height:1.75; max-width:760px}
+    .footer .actions{display:flex; justify-content:center; gap:12px; flex-wrap:wrap}
+
+    .to-top{
+      position:fixed; right:18px; bottom:18px; z-index:40;
+      width:48px; height:48px; border-radius:50%;
+      border:1px solid rgba(255,255,255,.12); background:rgba(5,8,22,.8);
+      color:#fff; display:grid; place-items:center; opacity:0; visibility:hidden;
+      transform:translateY(12px); transition:.25s ease;
+      box-shadow:0 0 28px rgba(217,70,239,.12);
+    }
+    .to-top.show{opacity:1; visibility:visible; transform:translateY(0)}
+
+    /* Reveal */
+    [data-reveal]{opacity:0; transform:translateY(20px); transition:.8s ease}
+    [data-reveal].show{opacity:1; transform:none}
+
+    /* Mobile */
+    @media (max-width: 1080px){
+      .hero-grid,.split{grid-template-columns:1fr}
+      .art{min-height:620px}
+      nav ul{gap:22px}
+    }
+    @media (max-width: 860px){
+      nav{display:none}
+      .menu-btn{display:flex}
+      .grid-4{grid-template-columns:1fr 1fr}
+      .hero{padding-top:26px}
+    }
+    @media (max-width: 620px){
+      .container{padding:0 14px}
+      .nav{min-height:70px}
+      .brand span{font-size:15px}
+      .brand-badge{width:38px;height:38px}
+      .hero{padding-top:18px}
+      .grid-4{grid-template-columns:1fr}
+      .section-title::before,.section-title::after{width:38px}
+      .art{min-height:540px; border-radius:28px}
+      .person{width:100%; right:-24px; transform:scale(.95) translateY(14px)}
+      .phone{right:46%}
+      .icon-bubble{display:none}
+      .footer{padding:22px}
+    }
+
+    /* Mobile menu */
+    .mobile-panel{
+      display:none;
+      border-top:1px solid var(--line);
+      background:rgba(5,8,22,.96);
+      padding:14px 20px 18px;
+    }
+    .mobile-panel.show{display:block}
+    .mobile-panel a{
+      display:block; padding:13px 0; border-bottom:1px solid rgba(255,255,255,.08);
+      text-transform:uppercase; letter-spacing:.18em; font-size:13px; font-weight:800;
+      color:rgba(255,255,255,.88);
+    }
+    .mobile-panel a:last-child{border-bottom:none}
+  
+    .cursor-glow{
+      position:fixed;
+      width:220px;
+      height:220px;
+      border-radius:50%;
+      background:radial-gradient(circle, rgba(217,70,239,.18), transparent 70%);
+      pointer-events:none;
+      transform:translate(-50%,-50%);
+      z-index:9999;
+      mix-blend-mode:screen;
+    }
+
+    .loader{
+      position:fixed;
+      inset:0;
+      background:#050816;
+      display:flex;
+      align-items:center;
+      justify-content:center;
+      flex-direction:column;
+      z-index:99999;
+      transition:opacity .8s ease, visibility .8s ease;
+    }
+
+    .loader.hide{
+      opacity:0;
+      visibility:hidden;
+    }
+
+    .loader-ring{
+      width:90px;
+      height:90px;
+      border-radius:50%;
+      border:4px solid rgba(255,255,255,.08);
+      border-top-color:#d946ef;
+      animation:spin 1s linear infinite;
+      margin-bottom:20px;
+      box-shadow:0 0 30px rgba(217,70,239,.25);
+    }
+
+    @keyframes spin{
+      to{transform:rotate(360deg)}
+    }
+
+    .typing::after{
+      content:'|';
+      animation:blink 1s infinite;
+    }
+
+    @keyframes blink{
+      50%{opacity:0}
+    }
+
+    .stars{
+      position:fixed;
+      inset:0;
+      overflow:hidden;
+      pointer-events:none;
+      z-index:-1;
+    }
+
+    .star{
+      position:absolute;
+      width:2px;
+      height:2px;
+      background:white;
+      border-radius:50%;
+      opacity:.8;
+      animation:twinkle 4s infinite ease-in-out;
+    }
+
+    @keyframes twinkle{
+      50%{
+        opacity:.2;
+        transform:scale(.4);
+      }
+    }
+
+    .music-btn{
+      position:fixed;
+      left:18px;
+      bottom:18px;
+      width:54px;
+      height:54px;
+      border-radius:50%;
+      border:1px solid rgba(255,255,255,.12);
+      background:rgba(5,8,22,.8);
+      color:#fff;
+      z-index:100;
+      cursor:pointer;
+      backdrop-filter:blur(12px);
+      box-shadow:0 0 25px rgba(217,70,239,.18);
+    }
+</style>
+</head>
+<body>
+<div class="loader" id="loader">
+  <div class="loader-ring"></div>
+  <h2 style="letter-spacing:.2em;text-transform:uppercase;">Shoqëria Pa Zë</h2>
+</div>
+
+<div class="cursor-glow" id="cursorGlow"></div>
+
+<div class="stars" id="stars"></div>
+
+<button class="music-btn" id="musicBtn">♫</button>
+
+<audio id="bgMusic" loop>
+  <source src="https://cdn.pixabay.com/download/audio/2022/03/15/audio_c8d136b5f4.mp3?filename=ambient-piano-amp-strings-10711.mp3" type="audio/mpeg">
+</audio>
+
+  <div class="glow"></div>
+
+  <header>
+    <div class="container nav">
+      <a class="brand" href="#hero">
+        <div class="brand-badge">◉</div>
+        <span>SHOQËRIA PA ZË</span>
+      </a>
+
+      <nav aria-label="Kryenavigimi">
+        <ul>
+          <li><a class="active" href="#hero">Kreu</a></li>
+          <li><a href="#rreziku">Rreziku</a></li>
+          <li><a href="#ndikimi">Ndikimi</a></li>
+          <li><a href="#zgjidhja">Zgjidhja</a></li>
+          <li><a href="#rreth">Rreth nesh</a></li>
+        </ul>
+      </nav>
+
+      <a class="cta" href="#kontakti">Kontakto</a>
+      <button class="menu-btn" id="menuBtn" aria-label="Hap menunë">☰</button>
+    </div>
+    <div class="mobile-panel container" id="mobilePanel">
+      <a href="#hero">Kreu</a>
+      <a href="#rreziku">Rreziku</a>
+      <a href="#ndikimi">Ndikimi</a>
+      <a href="#zgjidhja">Zgjidhja</a>
+      <a href="#rreth">Rreth nesh</a>
+      <a href="#kontakti">Kontakto</a>
+    </div>
+  </header>
+
+  <main>
+    <section class="hero container" id="hero">
+      <div class="hero-grid">
+        <div data-reveal>
+          <div class="eyebrow">Fushatë ndërgjegjësimi</div>
+          <h1>
+            <span class="grad1">LIDHU ME BOTËN,</span><br>
+            <span class="grad2">JO VETËM ME EKRANIN.</span>
+          </h1>
+          <p class="lead">
+            Teknologjia na afron me njerëzit larg, por po na largon nga ata pranë nesh. Mos lejo që heshtja të bëhet normalitet.
+          </p>
+          <div class="hero-actions">
+            <a class="btn primary" href="#ndikimi">ZBULO MË SHUMË →</a>
+            <a class="btn secondary" href="#zgjidhja">BËHU PJESË E NDRYSHIMIT</a>
+          </div>
+          <div class="socials" aria-label="Rrjetet sociale">
+            <a href="#" title="Instagram">⌾</a>
+            <a href="#" title="Facebook">f</a>
+            <a href="#" title="TikTok">♪</a>
+            <a href="#" title="YouTube">▶</a>
+          </div>
+        </div>
+
+        <div class="art" data-reveal>
+          <div class="sky"></div>
+          <div class="halo"></div>
+          <div class="building-glow"></div>
+          <div class="cityline"></div>
+          <div class="person" aria-hidden="true">
+            <div class="shadow"></div>
+            <div class="hood"></div>
+            <div class="head"></div>
+            <div class="body"></div>
+            <div class="phone"></div>
+            <div class="leg1"></div>
+            <div class="leg2"></div>
+            <div class="shoe s1"></div>
+            <div class="shoe s2"></div>
+          </div>
+          <div class="icon-bubble b1"><span>👤</span></div>
+          <div class="icon-bubble b2"><span>❤</span></div>
+          <div class="icon-bubble b3"><span>👤</span></div>
+          <div class="ground"></div>
+        </div>
+      </div>
+    </section>
+
+    <section class="container" id="rreziku">
+      <div class="section-title" data-reveal><h2>ÇFARË PO NDODH?</h2></div>
+      <div class="grid-4">
+        <article class="card feature" data-reveal>
+          <div class="ic" style="color:#c084fc">📱</div>
+          <h3>VARËSIA NGA TELEFONI</h3>
+          <p>Shumë orë para ekranit shkakton varësi dhe ndikim negativ në shëndetin tonë.</p>
+        </article>
+        <article class="card feature" data-reveal>
+          <div class="ic" style="color:#60a5fa">☹</div>
+          <h3>VETMIA DIXHITALE</h3>
+          <p>Jemi të lidhur online, por ndihemi më vetëm se kurrë më parë.</p>
+        </article>
+        <article class="card feature" data-reveal>
+          <div class="ic" style="color:#f472b6">👥</div>
+          <h3>HUMBJA E KOMUNIKIMIT</h3>
+          <p>Bisedat reale zëvendësohen nga mesazhe të shkurtra dhe reagime pa ndjenja.</p>
+        </article>
+        <article class="card feature" data-reveal>
+          <div class="ic" style="color:#67e8f9">🧠</div>
+          <h3>LUMTURIA E RRËMË</h3>
+          <p>Përpiqemi të dukemi mirë online, por harrojmë të jemi mirë me veten në realitet.</p>
+        </article>
+      </div>
+    </section>
+
+    <section class="container stats" id="ndikimi">
+      <div class="section-title" data-reveal><h2>STATISTIKA QË NA BËJNË TË MENDOJMË</h2></div>
+      <div class="grid-4">
+        <article class="card" data-reveal>
+          <div class="ic" style="background:linear-gradient(135deg, rgba(217,70,239,.25), rgba(139,92,246,.2)); color:#f0abfc">⏱</div>
+          <div class="value counter" data-target="7">0</div>
+          <div class="text-muted">orë mesatarisht në ditë para ekranit</div>
+        </article>
+        <article class="card" data-reveal>
+          <div class="ic" style="background:linear-gradient(135deg, rgba(59,130,246,.25), rgba(34,211,238,.16)); color:#93c5fd">👤</div>
+          <div class="value counter" data-target="75">0%</div>
+          <div class="text-muted">e të rinjve ndihen të vetëm edhe pse janë online</div>
+        </article>
+        <article class="card" data-reveal>
+          <div class="ic" style="background:linear-gradient(135deg, rgba(244,114,182,.25), rgba(168,85,247,.16)); color:#f9a8d4">💬</div>
+          <div class="value counter" data-target="65">0%</div>
+          <div class="text-muted">preferojnë bisedat online ndaj atyre reale</div>
+        </article>
+        <article class="card" data-reveal>
+          <div class="ic" style="background:linear-gradient(135deg, rgba(34,211,238,.22), rgba(59,130,246,.18)); color:#67e8f9">◌</div>
+          <div class="value counter" data-target="90">0%</div>
+          <div class="text-muted">mendojnë se teknologjia ka ndikim negativ</div>
+        </article>
+      </div>
+    </section>
+
+    <section class="container" id="zgjidhja">
+      <div class="section-title" data-reveal><h2>ZËVENDËSO EKRANIN ME JETËN E VËRTETË</h2></div>
+      <div class="split">
+        <div class="card" data-reveal>
+          <h3 style="margin:0 0 10px; text-transform:uppercase; letter-spacing:.08em; font-size:1.5rem;">Zgjedhje më e mirë, më shumë jetë</h3>
+          <p class="text-muted">
+            Teknologjia është mjet i fuqishëm, por nuk duhet të zëvendësojë lidhjet reale. Kur lëmë telefonin mënjanë, rikthejmë bisedat, praninë dhe momentet që vlejnë vërtet.
+          </p>
+          <ul class="checklist">
+            <li>Fol më shumë me njerëzit përballë.</li>
+            <li>Shijo momentet reale.</li>
+            <li>Bëhu prezent, jo thjesht online.</li>
+            <li>Ndërto lidhje të vërteta.</li>
+          </ul>
+          <div style="margin-top:22px">
+            <a class="btn primary" href="#kontakti">BËHU PJESË E NDRYSHIMIT ♥</a>
+          </div>
+        </div>
+
+        <div class="card quote" data-reveal id="rreth">
+          <div class="friends" aria-hidden="true">
+            <div class="friend"></div>
+            <div class="friend"></div>
+            <div class="friend"></div>
+            <div class="friend"></div>
+          </div>
+          <div class="quote-box">
+            <p>“Një shoqëri e fortë nuk matet me teknologjinë që përdor, por me njerëzit që kujdesen për njëri-tjetrin.”</p>
+            <div class="tag">LIDHJE TË VËRTETA, BOTË MË E MIRË!</div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <section class="container" id="funksioni">
+      <div class="section-title" data-reveal><h2>FUNKSION INTERAKTIV</h2></div>
+      <div class="split">
+        <div class="card" data-reveal>
+          <h3 style="margin:0 0 10px; text-transform:uppercase; letter-spacing:.08em; font-size:1.5rem;">Kalkulo kohën e ekranit</h3>
+          <p class="text-muted">
+            Shkruaj sa orë në ditë kalon para ekranit dhe faqja do të të tregojë sa orë bëhen në javë, bashkë me një mesazh të thjeshtë.
+          </p>
+          <div style="margin-top:18px; display:grid; gap:12px;">
+            <label style="font-size:13px; letter-spacing:.12em; text-transform:uppercase; color:rgba(255,255,255,.72); font-weight:800;">Orë në ditë</label>
+            <input id="screenHours" type="number" min="0" max="24" step="0.5" value="7"
+              style="width:100%; padding:16px 18px; border-radius:18px; border:1px solid rgba(255,255,255,.12); background:rgba(255,255,255,.05); color:white; outline:none; font-size:16px;">
+            <div style="display:flex; gap:12px; flex-wrap:wrap; margin-top:4px;">
+              <button id="calcBtn" class="btn primary" type="button">LLOGARIT</button>
+              <button id="resetBtn" class="btn secondary" type="button">RIVENDOS</button>
+            </div>
+            <div id="calcResult" class="card" style="margin-top:6px; padding:18px; border-radius:20px; background:rgba(255,255,255,.04);">
+              <strong style="display:block; margin-bottom:8px; text-transform:uppercase; letter-spacing:.12em;">Rezultati</strong>
+              <div class="text-muted">7 orë në ditë = 49 orë në javë.</div>
+            </div>
+          </div>
+        </div>
+
+        <div class="card" data-reveal>
+          <h3 style="margin:0 0 10px; text-transform:uppercase; letter-spacing:.08em; font-size:1.5rem;">Çfarë tregon?</h3>
+          <ul class="checklist" style="margin-top:12px">
+            <li>Nëse kalon më shumë se 6 orë në ditë, të sugjerohet të bësh pushim.</li>
+            <li>Nëse je nën 3 orë në ditë, je në një nivel më të balancuar.</li>
+            <li>Faqja jep feedback automatik pa pasur nevojë për refresh.</li>
+          </ul>
+          <p class="text-muted" style="margin-top:18px">
+            Ky është një funksion i thjeshtë, por real: përdor input, buton dhe rezultat dinamik në faqe.
+          </p>
+        </div>
+      </div>
+    </section>
+
+
+    <section class="container" id="kontakti">
+      <div class="footer" data-reveal>
+        <h3>SHOQËRI MË E BUKUR, JETË MË E VËRTETË</h3>
+        <p>
+          Përdore këtë faqe si projekt shkollor, fushatë ndërgjegjësimi ose prezantim. Nëse dëshiron, mund ta kthej edhe në version me foto reale, animime më të forta dhe tekstet tamam si në poster.
+        </p>
+        <div class="actions">
+          <a class="btn secondary" href="#hero">KTHEHU LART</a>
+          <a class="btn primary" href="mailto:info@example.com">NA KONTAKTO</a>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <a href="#hero" class="to-top" id="toTop" aria-label="Kthehu lart">↑</a>
+
+  <script>
+    const menuBtn = document.getElementById('menuBtn');
+    const mobilePanel = document.getElementById('mobilePanel');
+    menuBtn?.addEventListener('click', () => mobilePanel.classList.toggle('show'));
+    mobilePanel?.querySelectorAll('a').forEach(a => a.addEventListener('click', () => mobilePanel.classList.remove('show')));
+
+    // Reveal on scroll
+    const revealEls = document.querySelectorAll('[data-reveal]');
+    const io = new IntersectionObserver((entries) => {
+      entries.forEach(entry => {
+        if(entry.isIntersecting) entry.target.classList.add('show');
+      });
+    }, { threshold: 0.18 });
+    revealEls.forEach(el => io.observe(el));
+
+    // Counter animation
+    const counters = document.querySelectorAll('.counter');
+    const countIO = new IntersectionObserver((entries) => {
+      entries.forEach(entry => {
+        if(!entry.isIntersecting) return;
+        const el = entry.target;
+        const target = Number(el.dataset.target || 0);
+        let current = 0;
+        const step = Math.max(1, Math.ceil(target / 40));
+        const suffix = el.textContent.includes('%') ? '%' : (target === 7 ? '+ orë' : '');
+        const tick = () => {
+          current += step;
+          if(current >= target){
+            current = target;
+            el.textContent = target + suffix;
+            return;
+          }
+          el.textContent = current + suffix;
+          requestAnimationFrame(tick);
+        };
+        tick();
+        countIO.unobserve(el);
+      });
+    }, { threshold: 0.65 });
+    counters.forEach(el => countIO.observe(el));
+
+    // Active nav on scroll
+    const sections = ['hero','rreziku','ndikimi','zgjidhja','rreth','kontakti'].map(id => document.getElementById(id)).filter(Boolean);
+    const navLinks = [...document.querySelectorAll('nav a')];
+    const activeIO = new IntersectionObserver((entries) => {
+      entries.forEach(entry => {
+        if(entry.isIntersecting){
+          const id = entry.target.id;
+          navLinks.forEach(a => a.classList.toggle('active', a.getAttribute('href') === '#' + id));
+        }
+      });
+    }, { threshold: 0.3 });
+    sections.forEach(s => activeIO.observe(s));
+
+    
+    // Functional screen-time calculator
+    const screenHours = document.getElementById('screenHours');
+    const calcBtn = document.getElementById('calcBtn');
+    const resetBtn = document.getElementById('resetBtn');
+    const calcResult = document.getElementById('calcResult');
+
+    function updateCalc() {
+      const hours = Math.max(0, Math.min(24, parseFloat(screenHours.value || "0")));
+      const weekly = (hours * 7).toFixed(hours % 1 === 0 ? 0 : 1);
+      let message = "";
+      if (hours >= 6) message = "Po kalon shumë kohë para ekranit. Provo një pushim të vogël.";
+      else if (hours >= 3) message = "Je në mes. Mund ta balancosh edhe më mirë.";
+      else message = "Shumë mirë! Kohë e balancuar me ekranin.";
+
+      calcResult.innerHTML = `
+        <strong style="display:block; margin-bottom:8px; text-transform:uppercase; letter-spacing:.12em;">Rezultati</strong>
+        <div class="text-muted">${hours} orë në ditë = <b style="color:#fff">${weekly} orë në javë</b>.</div>
+        <div style="margin-top:10px; color:#f0abfc; font-weight:800;">${message}</div>
+      `;
+    }
+
+    calcBtn?.addEventListener('click', updateCalc);
+    resetBtn?.addEventListener('click', () => {
+      screenHours.value = 7;
+      updateCalc();
+    });
+    screenHours?.addEventListener('input', updateCalc);
+    updateCalc();
+
+
+    // Top button
+    const toTop = document.getElementById('toTop');
+    window.addEventListener('scroll', () => {
+      if(window.scrollY > 520) toTop.classList.add('show');
+      else toTop.classList.remove('show');
+    });
+  
+    // Loader
+    window.addEventListener('load', () => {
+      setTimeout(() => {
+        document.getElementById('loader').classList.add('hide');
+      }, 1400);
+    });
+
+    // Cursor glow
+    const glow = document.getElementById('cursorGlow');
+    window.addEventListener('mousemove', e => {
+      glow.style.left = e.clientX + 'px';
+      glow.style.top = e.clientY + 'px';
+    });
+
+    // Stars
+    const starsContainer = document.getElementById('stars');
+    for(let i=0;i<120;i++){
+      const star = document.createElement('div');
+      star.className = 'star';
+      star.style.left = Math.random()*100 + '%';
+      star.style.top = Math.random()*100 + '%';
+      star.style.animationDelay = Math.random()*4 + 's';
+      star.style.opacity = Math.random();
+      starsContainer.appendChild(star);
+    }
+
+    // Typing effect
+    const title = document.querySelector('h1');
+    title.classList.add('typing');
+
+    // Music toggle
+    const music = document.getElementById('bgMusic');
+    const musicBtn = document.getElementById('musicBtn');
+
+    let playing = false;
+    musicBtn.addEventListener('click', async () => {
+      if(!playing){
+        try{
+          await music.play();
+          musicBtn.style.boxShadow = '0 0 35px rgba(217,70,239,.5)';
+          playing = true;
+        }catch(err){}
+      }else{
+        music.pause();
+        musicBtn.style.boxShadow = '0 0 25px rgba(217,70,239,.18)';
+        playing = false;
+      }
+    });
+
+</script>
+</body>
+</html>
